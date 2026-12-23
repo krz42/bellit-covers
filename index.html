@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="be">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вокладкі Bellit</title>
+<meta name="description" content="Дадайце фота, упішыце назву, спампуйце вокладку для YouTube.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffd21f'/%3E%3Cpath d='M3 5h7M3 9h10' stroke='%2317130c' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<input type="file" id="file" accept="image/*" aria-label="Дадаць фота">
+<main id="start">
+  <label for="file">
+    <svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M417-332v-262l-96 97-89-89 248-248 248 248-89 89-96-97v262H417ZM252-126q-53 0-89.5-36.5T126-252v-120h126v120h456v-120h126v120q0 53-36.5 89.5T708-126H252Z"/></svg>
+    <b>Дадаць фота</b>
+    <span class="hint">або перацягніце, або ўстаўце</span>
+    <span id="error" role="alert"></span>
+  </label>
+</main>
+<main id="work" hidden>
+  <header>
+    <div>
+      <label>Дадатковы тэкст<input type="text" id="tag" value="Тыдзень чытання" maxlength="40" autocomplete="off"></label>
+      <label>Галоўны тэкст<input type="text" id="title" maxlength="100" autocomplete="off"></label>
+      <button id="again" type="button"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M417-332v-262l-96 97-89-89 248-248 248 248-89 89-96-97v262H417ZM252-126q-53 0-89.5-36.5T126-252v-120h126v120h456v-120h126v120q0 53-36.5 89.5T708-126H252Z"/></svg>Іншае фота</button>
+    </div>
+  </header>
+  <div class="covers" id="better"></div>
+  <h2 id="as-is">Фота без змен</h2>
+  <div class="covers" id="plain"></div>
+</main>
+<template id="card">
+  <button class="cover" type="button">
+    <span class="picture"><canvas width="1280" height="720"></canvas><span class="time" aria-hidden="true">1:12:42</span></span>
+    <span class="save"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-332 232-580l89-89 96 97v-262h126v262l96-97 89 89-248 248ZM252-126q-53 0-89.5-36.5T126-252v-120h126v120h456v-120h126v120q0 53-36.5 89.5T708-126H252Z"/></svg><span class="word">Спампаваць</span></span>
+  </button>
+</template>
+<script type="module" src="app.js"></script>
+</body>
+</html>
