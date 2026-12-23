@@ -1,5 +1,5 @@
 // Draws one cover on a canvas.
-import { WIDTH, HEIGHT, TAG_HEIGHT, LINE, layout } from './cover.js';
+import { WIDTH, HEIGHT, TAG_HEIGHT, layout } from './cover.js';
 
 const YELLOW = '#ffd21f', INK = '#17130c', SHADE = '11,8,6';
 const font = (size) => `900 ${size}px "Sofia Sans Extra Condensed", sans-serif`;
@@ -8,7 +8,7 @@ const ruler = document.createElement('canvas').getContext('2d');
 function measure(text) {
   ruler.font = font(200);
   const m = ruler.measureText(text.toUpperCase());
-  return { w: m.width / 200, a: m.actualBoundingBoxAscent / 200 };
+  return { w: m.width / 200, a: m.actualBoundingBoxAscent / 200, d: m.actualBoundingBoxDescent / 200 };
 }
 
 // Smootherstep: flat at both ends, so the eye finds no edge where the shade begins or stops.
@@ -48,8 +48,8 @@ export function drawCover(canvas, photo, subject,variant, tag, title, scale = 1)
     c.fillText(L.tag.text.toUpperCase(), L.x + L.tag.pad, L.top + TAG_HEIGHT / 2 + measure('Н').a * L.tag.size / 2);
   }
   if (L.text) {
-    const { lines, size, capital } = L.text;
+    const { lines, line: distance, size, capital } = L.text;
     c.fillStyle = '#fff'; c.font = font(size);
-    lines.forEach((line, i) => c.fillText(line.toUpperCase(), L.x, L.bottom - (lines.length - 1 - i) * size * capital * LINE));
+    lines.forEach((line, i) => c.fillText(line.toUpperCase(), L.x, L.bottom - (lines.length - 1 - i) * size * capital * distance));
   }
 }

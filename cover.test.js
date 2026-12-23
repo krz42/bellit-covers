@@ -5,7 +5,7 @@ import { variants, chunks, fit, layout, fileName } from './cover.js';
 import { analyse, improve } from './light.js';
 import { findFocus } from './focus.js';
 
-const measure = (s) => ({ w: s.length * 0.4, a: /[ЎЁЙ]/i.test(s) ? 0.84 : 0.7 }); // a font where every letter is equally wide
+const measure = (s) => ({ w: s.length * 0.4, a: /[ЎЁЙ]/i.test(s) ? 0.84 : 0.7, d: /[,;]/.test(s) ? 0.16 : 0 }); // a font where every letter is equally wide
 const PHOTO = { width: 1920, height: 1080 };
 const FACES = [null, { x: 0.42, y: 0.34, size: 0.38 }, { x: 0.71, y: 0.34, size: 0.17 }, { x: 0.05, y: 0.1, size: 0.2 }, { x: 0.5, y: 0.5, size: 0.9 }];
 const LONG ='Як я цэлы тыдзень чытала толькі беларускую класіку і ледзь не звар’яцела';
@@ -23,6 +23,19 @@ test('no title loses a word, and only a long one takes more than three lines', (
     assert.equal(lines.join(' '), title);
     assert.ok(lines.length <= (title === LONG ? 5 : 3), title);
   }
+});
+
+test('lines of a title never touch, and stay tight where nothing sticks out', () => {
+  const line = (title) => { // in capital heights, for a title that breaks into two lines
+    const { lines, line } = fit(title, 400, 500, measure);
+    assert.equal(lines.length, 2, title);
+    return line;
+  };
+  assert.equal(line('Кнігі сабака'), 1.22);
+  assert.ok(line('Кнігі, сабака') * 0.7 > 0.7 + 0.16 + 0.05); // a comma above a letter
+  assert.ok(line('Кнігі ўтульна') * 0.7 > 0.84 + 0.05); // «Ў» under a letter
+  assert.ok(line('Кнігі, ранкаўсё') * 0.7 > 0.84 + 0.16 + 0.05); // a comma right above «Ў»
+  assert.ok(line('Кнігі, ўтульна') < line('Кнігі, ранкаўсё')); // the same two apart need less
 });
 
 test('text stays inside the cover and, on the right, above the time badge', () => {
