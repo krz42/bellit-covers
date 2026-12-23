@@ -1,7 +1,8 @@
 // Where everything stands on a 1280 x 720 cover. No page access here: `measure(text)` comes from the caller and returns
-// the width `w` and the height above the baseline `a` of the text at letter size 1, already in capitals.
+// the width `w`, the height above the baseline `a` and the depth below it `d` of the text at letter size 1, already in capitals.
 
-export const WIDTH = 1280, HEIGHT = 720, TAG_HEIGHT = 70, LINE = 1.22; // LINE: distance between lines, in capital heights
+export const WIDTH = 1280, HEIGHT = 720, TAG_HEIGHT = 70, TIGHT = 1.22; // TIGHT: the least distance between lines, in capital heights
+const CLEAR = 0.1; // the least space between a letter and what hangs above it, in capital heights
 const MARGIN = 48, GAP = 22, TAG_PAD = 18, TAG_SIZE = 46;
 const MAX_CAPITAL = 190;
 const MIN_CAPITAL = 70; // smaller capitals are hard to read in the video list, so a long title may take more lines
@@ -94,16 +95,30 @@ function splits(parts, rows) {
   return all;
 }
 
+// The distance two lines need, in capital heights: letters that stand one above the other never touch («,» above, «Ў» below).
+function distance(upper, lower, size, capital) {
+  const enough = (depth, height) => (depth + height) / capital + CLEAR;
+  if (enough(size(upper).d, size(lower).a) <= TIGHT) return TIGHT;
+  const letters = (s) => { let x = 0; return [...s].map((letter) => { const at = { ...size(letter), x }; x += at.w; return at; }); };
+  const below = letters(lower), side = CLEAR * capital;
+  return Math.max(TIGHT, ...letters(upper).flatMap((u) => below.filter((b) => u.x < b.x + b.w + side && b.x < u.x + u.w + side).map((b) => enough(u.d, b.a))));
+}
+
 // The largest letters win; among nearly equal ones, the evenest lines.
 export function fit(title, width, height, measure, rows = 3) {
   const known = new Map();
   const size = (s) => known.get(s) ?? known.set(s, measure(s)).get(s);
-  const capital = size('Н').a;
+  const capital = size('Н').a, apart = new Map(); // the same two lines come up in many splits
+  const between = (upper, lower) => {
+    const key = upper + '\n' + lower;
+    return apart.get(key) ?? apart.set(key, distance(upper, lower, size, capital)).get(key);
+  };
   const options = splits(chunks(title), rows).map((lines) => {
     const widths = lines.map((s) => size(s).w), widest = Math.max(...widths);
     const accent = Math.max(0, size(lines[0]).a - capital); // «Ў» on the first line needs room above
-    const tall = capital + accent + (lines.length - 1) * capital * LINE;
-    return { lines, capital, accent, width: widest, size: Math.min(MAX_CAPITAL / capital, width / widest, height / tall), rag: 1 - Math.min(...widths) / widest };
+    const line = Math.max(TIGHT, ...lines.slice(1).map((s, i) => between(lines[i], s))); // one for the whole title
+    const tall = capital + accent + (lines.length - 1) * capital * line;
+    return { lines, line, capital, accent, width: widest, size: Math.min(MAX_CAPITAL / capital, width / widest, height / tall), rag: 1 - Math.min(...widths) / widest };
   });
   const best = Math.max(...options.map((o) => o.size));
   if (best * capital < MIN_CAPITAL && rows === 3) return fit(title, width, height, measure, 5);
@@ -116,7 +131,7 @@ export function layout(variant, tag, title, photo, subject, measure) {
   const bottom = right ? ABOVE_TIME : HEIGHT - MARGIN;
 
   const text = title.trim() ? fit(title, most, bottom - MARGIN - TAG_HEIGHT - GAP, measure) : null;
-  const textHeight = text ? text.size * (text.capital + text.accent + (text.lines.length - 1) * text.capital * LINE) + GAP : 0;
+  const textHeight = text ? text.size * (text.capital + text.accent + (text.lines.length - 1) * text.capital * text.line) + GAP : 0;
   const tagText = tag.trim(), tagWidth1 = tagText ? measure(tagText).w : 0;
   const tagSize = tagText ? Math.min(TAG_SIZE, (most - 2 * TAG_PAD) / tagWidth1) : 0;
   const tagWidth = tagText ? tagWidth1 * tagSize + 2 * TAG_PAD : 0;
